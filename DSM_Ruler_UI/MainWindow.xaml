@@ -1,0 +1,443 @@
+﻿<Window x:Class="DSM_Ruler_UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:local="clr-namespace:DSM_Ruler_UI" 
+        mc:Ignorable="d"
+        xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf"
+        Style="{StaticResource MaterialDesignWindow}"
+        Title="MainWindow" Height="660" Width="1000">
+    <Grid Margin="5">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="5" />
+            <ColumnDefinition Width="260" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Border Grid.Column="0" Grid.Row="0" BorderBrush="LightGray"  BorderThickness="1" >
+            <StackPanel >
+                <ComboBox
+                x:Name="OutlinedComboBox"
+                Width="120"
+                Height="48"
+                HorizontalAlignment="Right"
+                SelectedIndex="1"  
+                Style="{StaticResource MaterialDesignOutlinedComboBox}" SelectionChanged="OutlinedComboBox_SelectionChanged">
+                    <ComboBoxItem Content="Range" />
+                    <ComboBoxItem Content="Reflectance" />
+                </ComboBox>
+                <Image Margin="5" x:Name="SensorImage" MouseMove="SencorImage_MouseMove" />
+            </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Grid.Row="0" BorderBrush="LightGray"  BorderThickness="1">
+            <Grid >
+                <StackPanel Margin="10 20" VerticalAlignment="Top" HorizontalAlignment="Right"   Orientation="Horizontal">
+                    <Button Padding="8" Width="32" Height="32"       
+                            HorizontalContentAlignment="Center" VerticalContentAlignment="Center" 
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Click="ButtonAddArea_Click"
+                            x:Name="ButtonAddArea">
+
+                        <materialDesign:PackIcon Kind="Plus" Width="16" Height="16" />
+                    </Button>
+                    <Button Padding="8" Width="32" Height="32"       
+                            HorizontalContentAlignment="Center" VerticalContentAlignment="Center" 
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Click="ButtonRemoveArea_Click"
+                            x:Name="ButtonRemoveArea"
+                            Margin="10 0" >
+
+                        <materialDesign:PackIcon Kind="Minus" Width="16" Height="16" />
+                    </Button>
+
+
+                    <Button Padding="8" Width="32" Height="32"       
+                            HorizontalContentAlignment="Center" VerticalContentAlignment="Center" 
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Click="ButtonDrawLineMode_Click"
+                            x:Name="ButtonDrawLineMode"
+                            Margin="0 0 10 0" >
+                        
+                        <materialDesign:PackIcon Kind="LineScan" Width="16" Height="16" />
+                    </Button>
+                    <Button Padding="8" Width="32" Height="32"       
+                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center" 
+                     Style="{StaticResource MaterialDesignOutlinedButton}"
+                     Click="ButtonRefresh_Click"
+                     x:Name="ButtonReset">
+
+                        <materialDesign:PackIcon Kind="Refresh" Width="16" Height="16"/>
+                    </Button>
+
+                </StackPanel>
+
+                <Grid Margin="5,53,5,5">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="4*" />
+                        <!-- Image -->
+                        <RowDefinition Height="1*" />
+                        <!-- Chart -->
+                        <RowDefinition Height="3*" />
+                        <!-- Chart -->
+                    </Grid.RowDefinitions>
+                    <Grid VerticalAlignment="Top">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="331*"/>
+                            <ColumnDefinition Width="19*"/>
+                        </Grid.ColumnDefinitions>
+                        <!-- Image for drawing -->
+                        <Image x:Name="DetectImage"
+                                VerticalAlignment="Center"
+                                Grid.Row="0"
+                                MouseMove="DetectImage_MouseMove"
+                                MouseDown="DetectImage_MouseDown"
+                                MouseUp="DetectImage_MouseUp" Grid.ColumnSpan="2" />
+
+                        <Grid Grid.Row="2" x:Name="LoadingOverlay" Background="#80000000" Visibility="Collapsed"
+                                HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="Processing..." Foreground="White" FontSize="16" Margin="0,0,0,10"
+                                           HorizontalAlignment="Center"/>
+                                <ProgressBar IsIndeterminate="True" Width="200" Height="20"/>
+                            </StackPanel>
+                        </Grid>
+                        <!-- Overlay canvas to draw the line -->
+                        <Canvas x:Name="OverlayCanvas"
+                                Grid.ColumnSpan="2"
+                                IsHitTestVisible="False"
+                                Background="Transparent"
+                                MouseMove="OverlayCanvas_MouseMove"
+                                MouseLeftButtonDown="OverlayCanvas_MouseLeftButtonDown"
+                                MouseLeftButtonUp="OverlayCanvas_MouseLeftButtonUp" />
+
+                    </Grid>
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox
+          x:Name="txtMinZArea"
+          IsReadOnly="True"
+          Grid.Column="0"
+          Width="80"
+          Grid.Row="1"
+          VerticalAlignment="Center"
+          materialDesign:HintAssist.Hint="Min Z"
+          Style="{StaticResource MaterialDesignFloatingHintTextBox}" />
+                        <TextBox
+          x:Name="txtMaxZArea"
+          IsReadOnly="True"
+          Grid.Column="1"
+          Width="80"
+          VerticalAlignment="Center"
+          materialDesign:HintAssist.Hint="Max Z"
+          Style="{StaticResource MaterialDesignFloatingHintTextBox}" />
+                        <TextBox
+          x:Name="txtavgZArea"
+          IsReadOnly="True"
+          Grid.Column="2"
+          Width="80"
+          VerticalAlignment="Center"
+          materialDesign:HintAssist.Hint="Averange Z"
+          Style="{StaticResource MaterialDesignFloatingHintTextBox}" />
+                        <TextBox
+          x:Name="txtDeg"
+          IsReadOnly="True"
+        Grid.Column="3"
+        Width="80"
+        VerticalAlignment="Center"
+        materialDesign:HintAssist.Hint="Deg"
+        Style="{StaticResource MaterialDesignFloatingHintTextBox}" />
+                    </Grid>
+                    <!-- LiveCharts chart for Z data -->
+                    <lvc:CartesianChart x:Name="ZChart"
+                            Grid.Row="2"
+                            Margin="0,10,0,0"
+                            Visibility="Collapsed"
+                            LegendLocation="Top">
+                        <lvc:CartesianChart.AxisX>
+                            <lvc:Axis Title="Point Index" />
+                        </lvc:CartesianChart.AxisX>
+                        <lvc:CartesianChart.AxisY>
+                            <lvc:Axis Title="Z Value" />
+                        </lvc:CartesianChart.AxisY>
+                    </lvc:CartesianChart>
+                </Grid>
+            </Grid>
+        </Border>
+        <Border Grid.Column="4" Grid.Row="0" BorderBrush="LightGray" BorderThickness="1" >
+            <TabControl>
+                <TabItem Header="Control" Width="36" Height="40" >
+                    <Grid>
+                        <Grid.Resources>
+                            <Style TargetType="Button">
+                                <Setter Property="Margin" Value="1"/>
+                            </Style>
+                        </Grid.Resources>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="7*"/>
+                            <RowDefinition Height="63*"/>
+                            <RowDefinition Height="502*"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,4,0,0" Grid.RowSpan="1" Grid.Row="1" >
+                            <Button Content="Connect" Click="Connect_OnClick"
+                                IsEnabled="{Binding Camera.IsConnected, Converter={StaticResource InverseBooleanConverter}, FallbackValue=True}"/>
+
+                            <Button Content="Start" Click="Start_OnClick"
+                                IsEnabled="{Binding IsStartable}"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,4,0,0" Grid.Column="1" Grid.RowSpan="1" Grid.Row="1">
+                            <Button Content="Disconnect" Click="Disconnect_OnClick"
+                             IsEnabled="{Binding Camera.IsConnected, FallbackValue=False}"/>
+                            <Button Content="Stop" Click="Stop_OnClick" IsEnabled="{Binding IsStarted, FallbackValue=False}"/>
+                        </StackPanel>
+                    </Grid>
+                </TabItem>
+                <TabItem Header="Edit" Width="36" Height="40">
+                    <Grid Margin="10, 10 ,10 ,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Button Style="{StaticResource MaterialDesignOutlinedButton}" Grid.Column="0" Grid.Row="0" Content="Load" Click="ButtonLoadImg_Click"/>
+                        <Button Grid.Column="2" Grid.Row="0" Content="Convert" Click="ButtonConvert_Click"/>
+
+                        <StackPanel Grid.ColumnSpan="3" Grid.Row="1" Margin="0 , 15 ,0 ,0">
+                            <StackPanel>
+                                <TextBlock >
+                                <Run Text="Thresholds:"/>
+                                <Run Text="{Binding ElementName=trkThresholds, Path=Value, StringFormat={}{0:F0}}"/>
+                                </TextBlock>
+                                <Slider x:Name = "trkThresholds" Maximum="255"  Minimum="0" Value="10" ValueChanged="trkThresholds_ValueChanged" />
+                                <TextBlock >
+                                <Run Text="Threshold 1:"/>
+                                <Run Text="{Binding ElementName=trkThreshold1, Path=Value, StringFormat={}{0:F0}}"/>
+                                </TextBlock>
+                                <Slider x:Name = "trkThreshold1" Maximum="255"  Minimum="0" Value="10" ValueChanged="trkThresholds_ValueChanged" />
+
+                            </StackPanel>
+                        </StackPanel>
+                        <Grid Grid.ColumnSpan="3" Grid.Row="2">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="5" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox
+                                KeyDown="NumericTextBox_KeyDown"
+                                x:Name="txtMinContourArea"
+                                Text="1000"
+                                VerticalAlignment="Center"
+                                materialDesign:HintAssist.Hint="Min Contour Area"
+                                Style="{StaticResource MaterialDesignFloatingHintTextBox}" />
+                            <TextBox
+                                KeyDown="NumericTextBox_KeyDown"
+                                x:Name="txtAngleTorence"
+                                Text="5.0"
+                                Grid.Column="2"
+                                VerticalAlignment="Center"
+                                materialDesign:HintAssist.Hint="Angle Tolerance"
+                                Style="{StaticResource MaterialDesignFloatingHintTextBox}" />
+                            <TextBox Grid.Row="1"
+                                x:Name="txtZMin"
+                                Text="500"
+                                VerticalAlignment="Center"
+                                materialDesign:HintAssist.Hint="Min Z"
+                                Style="{StaticResource MaterialDesignFloatingHintTextBox}" KeyDown="txtZMin_KeyDown" />
+                            <TextBox 
+                                KeyDown="txtZMax_KeyDown"
+                                x:Name="txtZMax"
+                                Text="600"
+                                Grid.Row="1" Grid.Column="2"
+                                VerticalAlignment="Center"
+                                materialDesign:HintAssist.Hint="Max Z"
+                                Style="{StaticResource MaterialDesignFloatingHintTextBox}" />
+                        </Grid>
+                        <Grid Margin="0 , 10 ,0 ,0 " Grid.Row="4" Grid.ColumnSpan="3">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="5" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+
+                            </Grid.RowDefinitions>
+                            <Label Grid.Row="0" Grid.Column="0" FontWeight="DemiBold" Content="Position data"/>
+                            <Button Grid.Row="0" Grid.Column="2" Width="28" Height="28" 
+                                    HorizontalAlignment="Right"  HorizontalContentAlignment="Center" 
+                                    VerticalContentAlignment="Center" Style="{StaticResource MaterialDesignOutlinedButton}"
+                                    Padding="0" Click="ButtonCopy_Click">
+                                <materialDesign:PackIcon Kind="ContentCopy" />
+                            </Button>
+
+                            <TextBox
+                             x:Name="txtPos1"
+                             Text="Position 1:"
+                             IsReadOnly="True"
+                             Grid.Column="0"
+                             Grid.Row="1"
+                             VerticalAlignment="Center"
+                             Style="{StaticResource MaterialDesignFloatingHintTextBox}" />
+                            <TextBox
+                             x:Name="txtPos2"
+                             Text="Position 2:"
+                             IsReadOnly="True"
+                             Grid.Column="2"
+                             Grid.Row="1"
+                             VerticalAlignment="Center"
+                             Style="{StaticResource MaterialDesignFloatingHintTextBox}" />
+                            <TextBox
+                             x:Name="txtPos3"
+                             Text="Position 3:"
+                             IsReadOnly="True"
+                             Grid.Column="0"
+                             Grid.Row="2"
+                             VerticalAlignment="Center"
+                             Style="{StaticResource MaterialDesignFloatingHintTextBox}" />
+                            <TextBox
+                             x:Name="txtPos4"
+                             Text="Position 4:"
+                             IsReadOnly="True"
+                             Grid.Column="2"
+                             Grid.Row="2"
+                             VerticalAlignment="Center"
+                             Style="{StaticResource MaterialDesignFloatingHintTextBox}" />
+                            <TextBox
+                             x:Name="txtPos5"
+                             Text="Position 5:"
+                             IsReadOnly="True"
+                             Grid.Column="0"
+                             Grid.Row="3"
+                             VerticalAlignment="Center"
+                             Style="{StaticResource MaterialDesignFloatingHintTextBox}" />
+                            <TextBox
+                             x:Name="txtPos6"
+                             Text="Position 6:"
+                             IsReadOnly="True"
+                             Grid.Column="2"
+                             Grid.Row="3"
+                             VerticalAlignment="Center"
+                             Style="{StaticResource MaterialDesignFloatingHintTextBox}" />
+                            <TextBox
+                             x:Name="txtPos7"
+                             Text="Position 7:"
+                             IsReadOnly="True"
+                             Grid.Column="0"
+                             Grid.Row="4"
+                             VerticalAlignment="Center"
+                             Style="{StaticResource MaterialDesignFloatingHintTextBox}" />
+                            <TextBox
+                             x:Name="txtPos8"
+                             Text="Position 8:"
+                             IsReadOnly="True"
+                             Grid.Column="2"
+                             Grid.Row="4"
+                             VerticalAlignment="Center"
+                             Style="{StaticResource MaterialDesignFloatingHintTextBox}" />
+                            <TextBox
+                             x:Name="txtPos9"
+                             Text="Position 9:"
+                             IsReadOnly="True"
+                             Grid.Column="0"
+                             Grid.Row="5"
+                             VerticalAlignment="Center"
+                             Style="{StaticResource MaterialDesignFloatingHintTextBox}" />
+                            <TextBox
+                             x:Name="txtPos10"
+                             Text="Position 10:"
+                             IsReadOnly="True"
+                             Grid.Column="2"
+                             Grid.Row="5"
+                             VerticalAlignment="Center"
+                             Style="{StaticResource MaterialDesignFloatingHintTextBox}" />
+
+
+                            <Button 
+                                Style="{StaticResource MaterialDesignOutlinedButton}"
+                                Grid.Column="0" Grid.Row="6" Margin="0 15 0 0" 
+                                Content="Compute Z" Click="ButtonComZ_Click"/>
+
+                            <Button 
+                                Style="{StaticResource MaterialDesignOutlinedButton}"
+                                Grid.Column="0" Grid.Row="7" Margin="0 15 0 0" 
+                                Content="Debug" Click="ButtonDebug_Click" />
+
+
+                            <Button  Grid.Column="3" Grid.Row="6" Margin="0 15 0 0" 
+                                     Content="Save" Click="ButtonSavePositions_Click"/>
+                        </Grid>
+
+                        <Button Grid.ColumnSpan="3" Content="Detect" Grid.Row="5" Click="Button_Click" Margin="0 0 0 10" />
+                    </Grid>
+                </TabItem>
+                <TabItem Header="Save" Width="36" Height="40">
+                    <Grid>
+                        <Grid.Resources>
+                            <Style TargetType="Button">
+                                <Setter Property="Margin" Value="1"/>
+                            </Style>
+                        </Grid.Resources>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="7*"/>
+                            <RowDefinition Height="63*"/>
+                            <RowDefinition Height="502*"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,10,0,0" Grid.RowSpan="3" >
+                            <Button Content="CSV" Click="ButtonCsv_Click"/>
+                            <Button Content="BCRF" Click="ButtonBcrf_Click" />
+                            <Button Content="Load Frame" Click="ButtonLoadFrame_Click" />
+                        </StackPanel>
+                        <StackPanel Margin="0,10,0,0" Grid.Column="1" Grid.RowSpan="3">
+                            <Button Content="Bitmap" Click="ButtonBitmap_Click"/>
+                            <Button Content="Png" Click="ButtonPng_Click"/>
+                            <Button Content="Dat" Click="ButtonDat_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </TabItem>
+            </TabControl>
+        </Border>
+
+        <Label Grid.Row="1" Content="{Binding HoverText}" Margin="10,10,5,10" />
+        <Label Grid.Row="1" Content="{Binding HoverTextDetect}" Grid.Column="1"  Margin="10,10,5,10" />
+        <materialDesign:Snackbar Grid.Row="1" Grid.Column="3" Height="38" x:Name="ZSnackbar" MessageQueue="{materialDesign:MessageQueue}" HorizontalAlignment="Left" VerticalAlignment="Bottom" />
+
+    </Grid>
+</Window>

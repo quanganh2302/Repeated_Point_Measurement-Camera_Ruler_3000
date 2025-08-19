@@ -1,0 +1,21 @@
+# Visual Studio cache
+.vs/
+ipch/
+*.ipch
+*.VC.db
+*.VC.opendb
+
+# Build outputs
+bin/
+obj/
+[Bb]uild/
+[Dd]ebug*/
+[Rr]elease*/
+x64/
+x86/
+
+# User-specific
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
